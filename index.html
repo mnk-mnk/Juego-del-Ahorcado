@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Juego del Ahorcado</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #0f172a, #1e293b);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 30px;
+            color: white;
+        }
+
+        .contenedor {
+            width: 100%;
+            max-width: 1100px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 40px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            backdrop-filter: blur(10px);
+        }
+
+        /* ========================= */
+        /* AHORCADO */
+        /* ========================= */
+
+        .zona-ahorcado {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .ahorcado {
+            position: relative;
+            width: 300px;
+            height: 350px;
+        }
+
+        /* Estructura */
+
+        .base {
+            position: absolute;
+            width: 180px;
+            height: 8px;
+            background: #cbd5e1;
+            bottom: 0;
+            left: 0;
+            border-radius: 10px;
+        }
+
+        .poste {
+            position: absolute;
+            width: 8px;
+            height: 300px;
+            background: #cbd5e1;
+            left: 40px;
+            bottom: 0;
+            border-radius: 10px;
+        }
+
+        .barra {
+            position: absolute;
+            width: 130px;
+            height: 8px;
+            background: #cbd5e1;
+            top: 0;
+            left: 40px;
+            border-radius: 10px;
+        }
+
+        .cuerda {
+            position: absolute;
+            width: 5px;
+            height: 40px;
+            background: #cbd5e1;
+            top: 0;
+            left: 165px;
+        }
+
+        /* Personaje */
+
+        .pieza {
+            position: absolute;
+        }
+
+        .oculto {
+            visibility: hidden;
+        }
+
+        #cabeza {
+            width: 55px;
+            height: 55px;
+            border: 5px solid #38bdf8;
+            border-radius: 50%;
+            top: 40px;
+            left: 138px;
+        }
+
+        #cuerpo {
+            width: 5px;
+            height: 85px;
+            background: #38bdf8;
+            top: 95px;
+            left: 163px;
+        }
+
+        #brazo-izq {
+            width: 45px;
+            height: 5px;
+            background: #38bdf8;
+            top: 120px;
+            left: 123px;
+            transform: rotate(-35deg);
+            transform-origin: right center;
+        }
+
+        #brazo-der {
+            width: 45px;
+            height: 5px;
+            background: #38bdf8;
+            top: 120px;
+            left: 163px;
+            transform: rotate(35deg);
+            transform-origin: left center;
+        }
+
+        #pierna-izq {
+            width: 50px;
+            height: 5px;
+            background: #38bdf8;
+            top: 195px;
+            left: 120px;
+            transform: rotate(-45deg);
+            transform-origin: right center;
+        }
+
+        #pierna-der {
+            width: 50px;
+            height: 5px;
+            background: #38bdf8;
+            top: 195px;
+            left: 163px;
+            transform: rotate(45deg);
+            transform-origin: left center;
+        }
+
+        /* ========================= */
+        /* PANEL JUEGO */
+        /* ========================= */
+
+        .panel-juego {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 25px;
+        }
+
+        h1 {
+            font-size: 3rem;
+            color: #38bdf8;
+        }
+
+        .pista {
+            font-size: 1.1rem;
+            color: #cbd5e1;
+        }
+
+        .palabra {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .letra {
+            width: 45px;
+            height: 55px;
+            border-bottom: 4px solid #38bdf8;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 2rem;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .info {
+            display: flex;
+            justify-content: space-between;
+            gap: 20px;
+            flex-wrap: wrap;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 15px;
+            border-radius: 12px;
+        }
+
+        .teclado {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(45px, 1fr));
+            gap: 10px;
+        }
+
+        .teclado button {
+            height: 50px;
+            border: none;
+            border-radius: 10px;
+            background: #1d4ed8;
+            color: white;
+            font-weight: bold;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .teclado button:hover {
+            background: #2563eb;
+            transform: translateY(-2px);
+        }
+
+        .teclado button:disabled {
+            background: #475569;
+            cursor: not-allowed;
+            opacity: 0.6;
+            transform: none;
+        }
+
+        .mensaje {
+            display: none;
+            padding: 18px;
+            border-radius: 12px;
+            text-align: center;
+            font-size: 1.2rem;
+            font-weight: bold;
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .victoria {
+            color: #4ade80;
+        }
+
+        .derrota {
+            color: #f87171;
+        }
+
+        .reiniciar {
+            border: none;
+            padding: 15px;
+            border-radius: 12px;
+            background: #38bdf8;
+            color: #0f172a;
+            font-weight: bold;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .reiniciar:hover {
+            background: #7dd3fc;
+        }
+
+        @media(max-width:900px) {
+
+            .contenedor {
+                grid-template-columns: 1fr;
+            }
+
+            h1 {
+                text-align: center;
+            }
+
+            .palabra {
+                justify-content: center;
+            }
+
+        }
+    </style>
+
+</head>
+
+<body>
+
+    <div class="contenedor">
+
+        <!-- ========================= -->
+        <!-- AHORCADO -->
+        <!-- ========================= -->
+
+        <div class="zona-ahorcado">
+
+            <div class="ahorcado">
+
+                <!-- Estructura -->
+                <div class="base"></div>
+                <div class="poste"></div>
+                <div class="barra"></div>
+                <div class="cuerda"></div>
+
+                <!-- Muñeco -->
+                <div id="cabeza" class="pieza oculto"></div>
+                <div id="cuerpo" class="pieza oculto"></div>
+                <div id="brazo-izq" class="pieza oculto"></div>
+                <div id="brazo-der" class="pieza oculto"></div>
+                <div id="pierna-izq" class="pieza oculto"></div>
+                <div id="pierna-der" class="pieza oculto"></div>
+
+            </div>
+
+        </div>
+
+        <!-- ========================= -->
+        <!-- PANEL DEL JUEGO -->
+        <!-- ========================= -->
+
+        <div class="panel-juego">
+            
+            <!-- Contenedor para mensajes del juego -->
+            <div id="mensaje-pantalla" style="color: rgb(247, 128, 221); font-weight: bold; margin-top: 15px;"></div>
+
+
+            <h1>Ahorcado</h1>
+
+            <p class="pista">
+                Pista:
+                <span id="pista-texto">
+                    Lenguaje de programación
+                </span>
+            </p>
+
+            <!-- PALABRA -->
+            <div class="palabra" id="palabra">
+
+                <div class="letra">J</div>
+                <div class="letra"></div>
+                <div class="letra"></div>
+                <div class="letra"></div>
+                <div class="letra"></div>
+                <div class="letra"></div>
+                <div class="letra"></div>
+                <div class="letra"></div>
+                <div class="letra"></div>
+                <div class="letra"></div>
+
+            </div>
+
+            <!-- INFO -->
+            <div class="info">
+
+                <p>
+                    Errores:
+                    <span id="errores">0</span> / 6
+                </p>
+
+                <p>
+                    Letras usadas:
+                    <span id="usadas">-</span>
+                </p>
+
+            </div>
+
+            <!-- MENSAJE -->
+            <div class="mensaje" id="mensaje">
+                ¡Ganaste!
+            </div>
+
+            <!-- TECLADO -->
+            <div class="teclado" id="teclado">
+
+                <button>A</button>
+                <button>B</button>
+                <button>C</button>
+                <button>D</button>
+                <button>E</button>
+                <button>F</button>
+                <button>G</button>
+                <button>H</button>
+                <button>I</button>
+                <button>J</button>
+                <button>K</button>
+                <button>L</button>
+                <button>M</button>
+                <button>N</button>
+                <button>Ñ</button>
+                <button>O</button>
+                <button>P</button>
+                <button>Q</button>
+                <button>R</button>
+                <button>S</button>
+                <button>T</button>
+                <button>U</button>
+                <button>V</button>
+                <button>W</button>
+                <button>X</button>
+                <button>Y</button>
+                <button>Z</button>
+
+            </div>
+
+            <!-- BOTÓN -->
+            <button class="reiniciar" id="reiniciar">
+                Reiniciar partida
+            </button>
+
+        </div>
+
+    </div>
+    <script src="mainFinal.js"></script>
+</body>
+
+</html>
